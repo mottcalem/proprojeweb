@@ -242,3 +242,7 @@ dialog::backdrop { background: #141310e8; }
   background: var(--cream);
 }
 .services-menu li:first-child > a:hover { background: #e8e0d1; }
+nav.desktop { gap: clamp(14px, 2vw, 32px); }
+.contact-list h2 { font: 700 1.15rem/1.3 Arial, Helvetica, sans-serif; letter-spacing: 0; margin-bottom: 10px; }
+.contact-list a { line-height: 1.5; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+.contact-list a + a { margin-top: 8px; }

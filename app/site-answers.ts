@@ -7,8 +7,8 @@ function siteKnowledge(en: boolean) {
   return [
     { match: /bayi|dealer|distribut/, href: '#bayilik', answer: en ? 'Use the Dealer Application button and enter your name, company, city, phone number and email. The form prepares a message for our dealership team.' : 'Bayi Başvurusu düğmesini açıp ad soyad, firma, şehir, telefon ve e-posta bilgilerinizi girin. Form bayilik ekibimize ileteceğiniz e-postayı hazırlar.' },
     { match: /katalog|catalog|brochure|pdf/, href: '#kataloglar', answer: en ? 'PDF catalogues are available for Prodekor, Lightweight Precast and Pro Piyer.' : 'Prodekor, Hafifletilmiş Prekast ve Pro Piyer PDF kataloglarını indirebilirsiniz.' },
-    { match: /iletisim|telefon|adres|saat|kastamonu|contact|phone|email|address|hours|neredesiniz|where are you/, href: '#iletisim', answer: en ? 'Call +90 532 059 73 26 or email info@proprojeyapi.com.tr. Address: İnönü Mahallesi, On Sekizinci Sokak No:32/D, Kastamonu, Türkiye. Hours: Monday–Saturday 09:00–19:00.' : '+90 532 059 73 26 veya info@proprojeyapi.com.tr üzerinden ulaşabilirsiniz. Adres: İnönü Mahallesi On Sekizinci Sokak No:32/D, Kastamonu. Çalışma saatleri Pazartesi–Cumartesi 09.00–19.00.' },
-    { match: /fiyat|price|teklif|quote|cost|maliyet/, href: '#iletisim', answer: questions[3][i + 2] },
+    { match: /iletisim|telefon|adres|saat|kastamonu|contact|phone|email|address|hours|neredesiniz|where are you/, href: 'contact/', answer: en ? 'Call +90 532 059 73 26 or email info@proprojeyapi.com.tr. Address: İnönü Mahallesi, On Sekizinci Sokak No:32/D, Kastamonu, Türkiye. Hours: Monday–Saturday 09:00–19:00.' : '+90 532 059 73 26 veya info@proprojeyapi.com.tr üzerinden ulaşabilirsiniz. Adres: İnönü Mahallesi On Sekizinci Sokak No:32/D, Kastamonu. Çalışma saatleri Pazartesi–Cumartesi 09.00–19.00.' },
+    { match: /fiyat|price|teklif|quote|cost|maliyet/, href: 'contact/', answer: questions[3][i + 2] },
     { match: /yangin|eps yog|fire|density/, href: 'services/hafif-prekast/', answer: questions[1][i + 2] },
     { match: /dayanik|durab/, href: 'services/hafif-prekast/', answer: questions[6][i + 2] },
     { match: /montaj|install/, href: 'services/hafif-prekast/', answer: questions[2][i + 2] },
@@ -39,7 +39,7 @@ export function siteAnswer(question: string, en: boolean, previousTopic?: string
     return { answer, href: product.catalog ? topic! : '#iletisim', topic };
   }
   if (product && product.slug !== 'hafif-prekast' && /yangin|fire|density|eps yog|dayanik|durab|montaj|install/.test(query)) {
-    return { answer: en ? 'For technical details and installation requirements for this product, contact our team.' : 'Bu ürünün teknik detayları ve montaj koşulları için ekibimize ulaşabilirsiniz.', href: '#iletisim', topic };
+    return { answer: en ? 'For technical details and installation requirements for this product, contact our team.' : 'Bu ürünün teknik detayları ve montaj koşulları için ekibimize ulaşabilirsiniz.', href: 'contact/', topic };
   }
   const project = archives.find(([, , title]) => query.includes(normalize(title)));
   if (project) {
@@ -58,7 +58,7 @@ export function siteAnswer(question: string, en: boolean, previousTopic?: string
   };
   return {
     answer: en ? 'I couldn’t find an answer on the site. You can ask about products, projects, catalogues or dealerships, or contact our team.' : 'Bu sorunun yanıtını sitede bulamadım. Ürünler, projeler, kataloglar veya bayilik hakkında soru sorabilir ya da ekibimize ulaşabilirsiniz.',
-    href: '#iletisim',
+    href: 'contact/',
     topic,
   };
 }

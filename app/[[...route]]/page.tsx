@@ -12,9 +12,10 @@ const email = 'info@proprojeyapi.com.tr';
 const phone = '+90 532 059 73 26';
 const phoneNumber = '905320597326';
 const tel = 'tel:+' + phoneNumber;
+const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('İnönü Mahallesi On Sekizinci Sokak No:32/D Kastamonu Türkiye');
 const brand = 'Proproje Yapı İnşaat';
 const icons = [Shapes, Building2, Layers3, SquareStack, Layers3];
-const pages = [[], ['projects'], ['about'], ['services'], ...products.map(({ slug }) => ['services', slug])];
+const pages = [[], ['projects'], ['about'], ['contact'], ['services'], ...products.map(({ slug }) => ['services', slug])];
 
 export function generateStaticParams() {
   return pages.flatMap(parts => [{ route: parts }, { route: ['en', ...parts] }]);
@@ -31,7 +32,7 @@ function getRoute(route: string[] = []) {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { en, parts, suffix, home, i } = getRoute((await params).route);
   const product = products.find(item => item.slug === parts[1]);
-  const heading = product?.name[i] ?? ({ projects: en ? 'Projects' : 'Projeler', about: en ? 'About us' : 'Hakkımızda', services: en ? 'Services' : 'Hizmetlerimiz' }[parts[0]] ?? '');
+  const heading = product?.name[i] ?? ({ projects: en ? 'Projects' : 'Projeler', about: en ? 'About us' : 'Hakkımızda', services: en ? 'Services' : 'Hizmetlerimiz', contact: en ? 'Contact' : 'İletişim' }[parts[0]] ?? '');
   const title = heading ? heading + ' | ' + brand : brand + (en ? ' | Adding value to buildings' : ' | Binalarınıza değer katar');
   const description = product?.description[i] ?? (en ? 'Architectural façades, precast systems and interior finishes by Proproje Yapı İnşaat.' : 'Proproje Yapı İnşaat ile cephe, prekast sistemleri ve iç mekân uygulamaları.');
   const origin = process.env.SITE_URL;
@@ -59,13 +60,16 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const product = products.find(item => item.slug === parts[1]);
   const projects = getProjects(i);
   const related = projects.filter(project => project.group === product?.slug);
+  const contact = t('İletişim', 'Contact');
+  const hours = t('Pazartesi–Cumartesi', 'Monday–Saturday') + ' · 09.00–19.00';
+  const address = <>İnönü Mah. On Sekizinci Sokak No:32/D<br/>Kastamonu, Türkiye</>;
   const nav = [
     [t('Hakkımızda', 'About us'), home + 'about/'],
     [t('Hizmetlerimiz', 'Services'), home + 'services/'],
     [t('Projeler', 'Projects'), home + 'projects/'],
     [t('Kataloglar', 'Catalogues'), home + '#kataloglar'],
+    [contact, home + 'contact/'],
   ];
-  const contact = t('İletişim', 'Contact');
   const download = t('Kataloğu indir', 'Download catalogue');
   const projectTitle = t('Seçili projeler', 'Selected projects');
   const language = <a className="language" href={(en ? '/' : '/en/') + suffix} hrefLang={en ? 'tr' : 'en'} aria-label={t('View in English', 'Türkçe görüntüle')}><img src={en ? '/flags/tr.svg' : '/flags/gb.svg'} alt="" width="23" height="16"/>{en ? 'TR' : 'EN'}</a>;
@@ -144,11 +148,18 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         <article><h3>{t('Restorasyon ve güçlendirme', 'Restoration and strengthening')}</h3><p>{t('Mevcut yapıların yenilenmesine yönelik restorasyon ve güçlendirme çalışmaları.', 'Restoration and strengthening work for existing buildings.')}</p></article>
         <article><h3>{t('Proje ve tesis danışmanlığı', 'Project and plant consultancy')}</h3><p>{t('Proje yönetimi ile yurt içi ve yurt dışı üretim tesislerinin kurulum ve işletmesine yönelik danışmanlık.', 'Project management and consultancy for establishing and operating production facilities in Türkiye and abroad.')}</p></article>
       </div></div></section>
+    </> : parts[0] === 'contact' ? <>
+      <section className="section interior"><div className="wrap"><h1>{contact}</h1><p>{t('Ürünlerimiz, teklif ve bayilik hakkında ekibimize ulaşın.', 'Get in touch about products, quotes and dealerships.')}</p></div></section>
+      <section className="section gallery-section" aria-label={t('İletişim bilgileri', 'Contact details')}><div className="wrap service-list contact-list">
+        <article><Phone size={24}/><h2>{t('Telefon', 'Phone')}</h2><a href={tel}>{phone}</a><a href={'https://wa.me/' + phoneNumber} target="_blank" rel="noopener noreferrer">WhatsApp</a></article>
+        <article><Mail size={24}/><h2>{t('E-posta', 'Email')}</h2><a href={'mailto:' + email}>{email}</a></article>
+        <article><MapPin size={24}/><h2>{t('Adres ve çalışma saatleri', 'Address and hours')}</h2><p>{address}</p><p>{hours}</p><a href={maps}>{t('Haritada aç', 'Open in Maps')}</a></article>
+      </div></section>
     </> : product ? <>
       <section className="section interior"><div className={'wrap' + (product.image ? ' split' : '')}><div>
         <a className="back" href={home + 'services/'}>{t('Tüm çözümler', 'All solutions')}</a>
         <h1>{product.name[i]}</h1><p>{product.description[i]}</p>
-        <div className="actions"><a className="button" href={home + '#iletisim'}>{t('Teklif isteyin', 'Request a quote')}</a>
+        <div className="actions"><a className="button" href={home + 'contact/'}>{t('Teklif isteyin', 'Request a quote')}</a>
         {product.catalog && <a className="button line" href={catalogue(product.catalog)} download><Download size={17}/>{download}</a>}</div>
       </div>{product.image && <img src={'/media/' + product.image + '.webp'} alt={product.name[i]} width="700" height="530"/>}</div></section>
       {related.length > 0 && <section className="section"><div className="wrap"><h2>{t('Uygulama örnekleri', 'Project examples')}</h2><Gallery projects={related} en={en}/></div></section>}
@@ -170,8 +181,8 @@ export default async function Page({ params }: { params: Promise<Params> }) {
           <a href={'mailto:' + email}><Mail size={16}/>{email}</a>
         </div>
         <div className="contacts">
-          <a href={'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('İnönü Mahallesi On Sekizinci Sokak No:32/D Kastamonu Türkiye')}><MapPin size={16}/><span>İnönü Mah. On Sekizinci Sokak No:32/D<br/>Kastamonu, Türkiye</span></a>
-          <p>{t('Pazartesi–Cumartesi', 'Monday–Saturday')} · 09.00–19.00</p>
+          <a href={maps}><MapPin size={16}/><span>{address}</span></a>
+          <p>{hours}</p>
         </div>
       </div>
       <div className="footer-bottom">
