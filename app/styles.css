@@ -46,7 +46,7 @@ nav a:hover, .language:hover { color: #865614; }
 .button.line { background: transparent; border-color: #9b9282; }
 .button.line:hover { background: var(--cream); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.hero { position: relative; isolation: isolate; background: #292722; color: white; }
+.hero { position: relative; isolation: isolate; background: #292722; color: white; display: grid; align-items: center; min-height: clamp(350px, 24vw, 450px); }
 .hero-photo, .hero::after { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-photo { z-index: -2; object-fit: cover; object-position: 50% 50%; }
 .hero::after { content: ''; z-index: -1; background: linear-gradient(90deg, #12130fee 0%, #171812b5 32%, #17181253 65%, #17181214 100%); }
