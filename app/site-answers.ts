@@ -1,19 +1,29 @@
 import { archives, products, questions } from './content';
 
 const normalize = (value: string) => value.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
+const productQueries = {
+  prodekor: /pro\s*dekor|alci|plaster/,
+  'masif-prekast': /masif|solid/,
+  'hafif-prekast': /hafif|lightweight|\beps\b/,
+  propiyer: /pro\s*piyer|pier/,
+  prolevha: /pro\s*levha|cladding/,
+};
 
 function siteKnowledge(en: boolean) {
   const i = en ? 1 : 0;
+  const catalogues = new Intl.ListFormat(en ? 'en-GB' : 'tr').format(
+    products.filter(product => product.catalog).map(product => product.name[i]),
+  );
   return [
     { match: /bayi|dealer|distribut/, href: '#bayilik', answer: en ? 'Use the Dealer Application button and enter your name, company, city, phone number and email. The form prepares a message for our dealership team.' : 'Bayi Başvurusu düğmesini açıp ad soyad, firma, şehir, telefon ve e-posta bilgilerinizi girin. Form bayilik ekibimize ileteceğiniz e-postayı hazırlar.' },
-    { match: /katalog|catalog|brochure|pdf/, href: '#kataloglar', answer: en ? 'PDF catalogues are available for Prodekor, Lightweight Precast and Pro Piyer.' : 'Prodekor, Hafifletilmiş Prekast ve Pro Piyer PDF kataloglarını indirebilirsiniz.' },
+    { match: /katalog|catalog|brochure|pdf/, href: '#kataloglar', answer: en ? 'PDF catalogues are available for ' + catalogues + '.' : catalogues + ' PDF kataloglarını indirebilirsiniz.' },
     { match: /iletisim|telefon|adres|saat|kastamonu|contact|phone|email|address|hours|neredesiniz|where are you/, href: 'contact/', answer: en ? 'Call +90 532 059 73 26 or email info@proprojeyapi.com.tr. Address: İnönü Mahallesi, On Sekizinci Sokak No:32/D, Kastamonu, Türkiye. Hours: Monday–Saturday 09:00–19:00.' : '+90 532 059 73 26 veya info@proprojeyapi.com.tr üzerinden ulaşabilirsiniz. Adres: İnönü Mahallesi On Sekizinci Sokak No:32/D, Kastamonu. Çalışma saatleri Pazartesi–Cumartesi 09.00–19.00.' },
     { match: /fiyat|price|teklif|quote|cost|maliyet/, href: 'contact/', answer: questions[3][i + 2] },
     { match: /yangin|eps yog|fire|density/, href: 'services/hafif-prekast/', answer: questions[1][i + 2] },
     { match: /dayanik|durab/, href: 'services/hafif-prekast/', answer: questions[6][i + 2] },
     { match: /montaj|install/, href: 'services/hafif-prekast/', answer: questions[2][i + 2] },
-    ...products.map((product, index) => ({
-      match: [/pro\s*dekor|alci|plaster/, /masif|solid/, /hafif|lightweight|\beps\b/, /pro\s*piyer|pier/, /pro\s*levha|cladding/][index],
+    ...products.map(product => ({
+      match: productQueries[product.slug],
       href: 'services/' + product.slug + '/', answer: product.name[i] + ' · ' + product.description[i],
     })),
     { match: /proje|project|galeri|gallery|referans/, href: 'projects/', answer: en ? 'The project archive contains photos of Prodekor and Lightweight Precast installations. Filter by product family to browse the galleries.' : 'Proje arşivinde Prodekor ve Hafifletilmiş Prekast uygulamalarının fotoğrafları var. Galerileri ürün ailesine göre filtreleyebilirsiniz.' },

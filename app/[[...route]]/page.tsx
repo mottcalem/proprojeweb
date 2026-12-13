@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { Building2, Download, Camera, Layers3, Mail, MapPin, Menu, Phone, Plus, Shapes, SquareStack } from 'lucide-react';
 import { archives, products, questions } from '../content';
 import Gallery from '../gallery';
+import { getReferences } from '../references';
 import { DealerButton, ServicesMenu, SiteTools } from '../site-tools';
 
 type Params = { route?: string[] };
@@ -14,8 +15,15 @@ const phoneNumber = '905320597326';
 const tel = 'tel:+' + phoneNumber;
 const maps = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('İnönü Mahallesi On Sekizinci Sokak No:32/D Kastamonu Türkiye');
 const brand = 'Proproje Yapı İnşaat';
-const icons = [Shapes, Building2, Layers3, SquareStack, Layers3];
+const icons = {
+  prodekor: Shapes,
+  'masif-prekast': Building2,
+  'hafif-prekast': Layers3,
+  propiyer: SquareStack,
+  prolevha: Layers3,
+};
 const pages = [[], ['projects'], ['about'], ['contact'], ['services'], ...products.map(({ slug }) => ['services', slug])];
+const lightweightPrecast = products.find(product => product.slug === 'hafif-prekast');
 
 export function generateStaticParams() {
   return pages.flatMap(parts => [{ route: parts }, { route: ['en', ...parts] }]);
@@ -47,7 +55,10 @@ function getProjects(i: number) {
   return archives.flatMap(([group, directory, title]) => {
     const family = products.find(product => product.slug === group)!.name[i];
     const base = '/media/' + (group === 'prodekor' ? 'prodekor' : 'hafif_prekast') + '/' + directory + '/';
-    const photos = readdirSync(join(process.cwd(), 'public', base))
+    const files = group === 'prodekor'
+      ? readdirSync(join(process.cwd(), 'public/media/prodekor', directory))
+      : readdirSync(join(process.cwd(), 'public/media/hafif_prekast', directory));
+    const photos = files
       .filter(file => file.endsWith('.webp')).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
       .map(file => base + encodeURIComponent(file));
     return photos.length ? [{ group, family, title, photos }] : [];
@@ -58,8 +69,8 @@ export default async function Page({ params }: { params: Promise<Params> }) {
   const { en, home, i, parts, suffix } = getRoute((await params).route);
   const t = (tr: string, english: string) => en ? english : tr;
   const product = products.find(item => item.slug === parts[1]);
-  const projects = getProjects(i);
-  const related = projects.filter(project => project.group === product?.slug);
+  const projects = parts.length === 0 || parts[0] === 'projects' ? getProjects(i) : [];
+  const references = product ? getReferences(product.slug) : [];
   const contact = t('İletişim', 'Contact');
   const hours = t('Pazartesi–Cumartesi', 'Monday–Saturday') + ' · 09.00–19.00';
   const address = <>İnönü Mah. On Sekizinci Sokak No:32/D<br/>Kastamonu, Türkiye</>;
@@ -105,8 +116,8 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       <section className="solutions section" id="cozumler"><div className="wrap">
         <p className="eyebrow">{t('Ürün aileleri', 'Product families')}</p>
         <div className="section-head"><h2>{t('Her yapıya özel çözümler.', 'Solutions for every building.')}</h2><p>{t('Cephe sistemlerinden alçı dekorasyonuna, projenizin ihtiyaçlarına uygun ürün ailesini keşfedin.', 'From façade systems to plaster decoration, find the product family that suits your project.')}</p></div>
-        <div className="solutions-grid">{products.map((item, index) => {
-          const Icon = icons[index];
+        <div className="solutions-grid">{products.map(item => {
+          const Icon = icons[item.slug];
           return <a className="solution" key={item.slug} href={home + 'services/' + item.slug + '/'}><Icon size={25} strokeWidth={1.45}/><h3>{item.name[i]}</h3><span>{t('Ürünü incele', 'View product')}</span></a>;
         })}</div>
       </div></section>
@@ -125,7 +136,7 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       <section className="section" id="kataloglar"><div className="wrap"><p className="eyebrow">{t('Dokümanlar', 'Resources')}</p><h2>{t('Ürün katalogları', 'Product catalogues')}</h2>
         <div className="catalog-grid">{products.filter(item => item.catalog).map(item => <a className="catalog" key={item.slug} href={catalogue(item.catalog!)} download><span><small>PDF</small><strong>{item.name[i]}</strong><span>{download}</span></span><Download size={21}/></a>)}</div>
       </div></section>
-      <section className="section faq"><div className="wrap split"><div><p className="eyebrow">{products[2].name[i]}</p><h2>{t('Sık sorulan sorular', 'Frequently asked questions')}</h2></div>{faq}</div></section>
+      {lightweightPrecast && <section className="section faq"><div className="wrap split"><div><p className="eyebrow">{lightweightPrecast.name[i]}</p><h2>{t('Sık sorulan sorular', 'Frequently asked questions')}</h2></div>{faq}</div></section>}
     </> : parts[0] === 'about' ? <>
       <section className="section interior"><div className="wrap split"><div>
         <p className="eyebrow">{t('Hakkımızda', 'About us')}</p>
@@ -139,8 +150,8 @@ export default async function Page({ params }: { params: Promise<Params> }) {
       </div></section>
     </> : parts[0] === 'services' && !product ? <>
       <section className="section interior"><div className="wrap"><p className="eyebrow">{brand}</p><h1>{t('Hizmetlerimiz', 'Our services')}</h1><p>{t('Cephe, iç mekân ve proje yönetimi çözümlerimizi keşfedin.', 'Explore our façade, interior and project management services.')}</p></div></section>
-      <section className="section"><div className="wrap"><div className="service-list">{products.map((item, index) => {
-        const Icon = icons[index];
+      <section className="section"><div className="wrap"><div className="service-list">{products.map(item => {
+        const Icon = icons[item.slug];
         return <article key={item.slug}><Icon size={27}/><h3>{item.name[i]}</h3><p>{item.description[i]}</p><a className="button line" href={home + 'services/' + item.slug + '/'}>{t('Ürünü incele', 'View product')}</a></article>;
       })}</div></div></section>
       <section className="section faq"><div className="wrap"><h2>{t('Uygulama ve danışmanlık', 'Installation and consultancy')}</h2><div className="service-list">
@@ -162,7 +173,10 @@ export default async function Page({ params }: { params: Promise<Params> }) {
         <div className="actions"><a className="button" href={home + 'contact/'}>{t('Teklif isteyin', 'Request a quote')}</a>
         {product.catalog && <a className="button line" href={catalogue(product.catalog)} download><Download size={17}/>{download}</a>}</div>
       </div>{product.image && <img src={'/media/' + product.image + '.webp'} alt={product.name[i]} width="700" height="530"/>}</div></section>
-      {related.length > 0 && <section className="section"><div className="wrap"><h2>{t('Uygulama örnekleri', 'Project examples')}</h2><Gallery projects={related} en={en}/></div></section>}
+      {references.length > 0 && <section className="section gallery-section" id="referanslar" aria-labelledby="reference-heading"><div className="wrap">
+        <h2 id="reference-heading">{t('Referanslar', 'References')}</h2>
+        <Gallery projects={references} en={en} filter={false}/>
+      </div></section>}
       {product.slug === 'hafif-prekast' && <section className="section faq"><div className="wrap split"><h2>{t('Sık sorulan sorular', 'Frequently asked questions')}</h2>{faq}</div></section>}
     </> : <>
       <section className="section interior"><div className="wrap"><a className="back" href={home}>{t('Ana sayfa', 'Home')}</a><h1>{t('Proje arşivi', 'Project archive')}</h1><p>{t('Prodekor ve Hafifletilmiş Prekast uygulamalarını ürün ailesine göre keşfedin.', 'Explore Prodekor and Lightweight Precast installations by product family.')}</p></div></section>

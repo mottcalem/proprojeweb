@@ -1,4 +1,4 @@
-export const products = [
+const productDefinitions = [
   {
     slug: 'prodekor', name: ['Prodekor', 'Prodekor'], image: 'aboutus2', catalog: 'prodekor',
     description: ['Konut, otel ve ticari mekânlar için alçı dekorasyonu ve iç mekân yüzey uygulamaları. Geleneksel detaylar, projenin mimari diliyle birlikte ele alınır.', 'Plaster decoration and interior finishes for homes, hotels and commercial spaces. Traditional details are developed in keeping with the architectural character of each project.'],
@@ -12,14 +12,16 @@ export const products = [
     description: ['EPS çekirdek ve takviyeli harç kaplamadan oluşan cephe sistemi. Hafif bileşenler taşıma ve montajı kolaylaştırır.', 'A façade system combining an EPS core with a reinforced mortar coating. Lightweight components simplify handling and installation.'],
   },
   {
-    slug: 'propiyer', name: ['Pro Piyer', 'Pro Piyer'], image: null, catalog: 'propiyer',
+    slug: 'propiyer', name: ['Pro Piyer', 'Pro Piyer'], image: null, catalog: 'propiyer', hidden: true,
     description: ['Kolay ve hızlı uygulama hedefiyle geliştirilen piyer çözümü. Ürün seçenekleri için kataloğu inceleyebilirsiniz.', 'A pier system designed for straightforward, efficient installation. Explore the catalogue for available options.'],
   },
   {
-    slug: 'prolevha', name: ['Pro Levha', 'Pro Levha'], image: null, catalog: null,
+    slug: 'prolevha', name: ['Pro Levha', 'Pro Levha'], image: null, catalog: null, hidden: true,
     description: ['Yeni yapılar ve yenileme projeleri için farklı renk, doku ve blok seçenekleri sunan cephe kaplaması.', 'Façade cladding for new construction and renovation, available in a range of colours, textures and block formats.'],
   },
-];
+] as const;
+
+export const products = productDefinitions.filter(product => !('hidden' in product && product.hidden));
 
 export const archives = [
   ['hafif-prekast', 'incek_beverly', 'İncek Beverly'],
